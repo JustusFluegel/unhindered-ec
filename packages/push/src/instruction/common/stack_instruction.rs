@@ -1,7 +1,3 @@
-use std::fmt::{self, Display, Formatter};
-
-use strum::IntoEnumIterator;
-
 use super::{Dup, Flush, IsEmpty, Pop, PushValue, StackDepth, Swap};
 use crate::{
     error::{InstructionResult, MapInstructionError},
@@ -19,11 +15,14 @@ use crate::{
 /// set `P` to `Box<PushValue<T>>` if `T` contains the instruction type itself.
 // `Display` and `IntoEnumIterator` are written by hand. The strum derives copy
 // only the `where` clause of the enum, and the enum must have no bounds.
-#[derive(Debug, Copy, Clone, PartialEq, Eq)]
+#[derive(
+    Debug, Copy, Clone, PartialEq, Eq, push_macros::StrumDisplay, push_macros::StrumEnumIter,
+)]
 #[non_exhaustive]
 #[must_use]
 pub enum StackInstruction<T, P = PushValue<T>> {
     Pop(Pop<T>),
+    #[push_strum(to_string("{0}"))]
     Push(P),
     Dup(Dup<T>),
     Swap(Swap<T>),
@@ -56,44 +55,6 @@ impl<T, P> StackInstruction<T, P> {
     }
     pub const fn flush() -> Self {
         Self::Flush(Flush::new())
-    }
-}
-
-impl<T, P> Display for StackInstruction<T, P>
-where
-    P: Display,
-{
-    fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
-        match self {
-            Self::Pop(_) => f.write_str("Pop"),
-            Self::Push(push) => push.fmt(f),
-            Self::Dup(_) => f.write_str("Dup"),
-            Self::Swap(_) => f.write_str("Swap"),
-            Self::IsEmpty(_) => f.write_str("IsEmpty"),
-            Self::StackDepth(_) => f.write_str("StackDepth"),
-            Self::Flush(_) => f.write_str("Flush"),
-        }
-    }
-}
-
-impl<T, P> IntoEnumIterator for StackInstruction<T, P>
-where
-    T: Clone,
-    P: Clone + Default,
-{
-    type Iterator = std::array::IntoIter<Self, 7>;
-
-    fn iter() -> Self::Iterator {
-        [
-            Self::pop(),
-            Self::Push(P::default()),
-            Self::dup(),
-            Self::swap(),
-            Self::is_empty(),
-            Self::stack_depth(),
-            Self::flush(),
-        ]
-        .into_iter()
     }
 }
 

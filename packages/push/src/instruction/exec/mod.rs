@@ -4,8 +4,6 @@ mod noop;
 mod unless;
 mod when;
 
-use strum::IntoEnumIterator;
-
 pub use self::{dup_block::DupBlock, ifelse::IfElse, noop::Noop, unless::Unless, when::When};
 use super::{
     NumOpens, Perform, PushInstruction,
@@ -22,18 +20,13 @@ use crate::{
 // `IntoEnumIterator` is written by hand, because the `EnumIter` derive gives
 // only one instruction for the `Stack` variant. It iterates over the
 // discriminants, so the compiler finds a variant that `iter()` leaves out.
-#[derive(Debug, strum_macros::Display, Clone, Eq, PartialEq, strum_macros::EnumDiscriminants)]
-#[strum_discriminants(
-    name(ExecInstructionKind),
-    vis(pub(crate)),
-    derive(strum_macros::EnumIter)
-)]
+#[derive(Debug, push_macros::StrumDisplay, Clone, Eq, PartialEq, push_macros::StrumEnumIter)]
 #[must_use]
 #[non_exhaustive]
 pub enum ExecInstruction<I> {
     // The `Push` value is boxed, because a `PushProgram` can contain an
     // `ExecInstruction`. Without the box, the type has an infinite size.
-    #[strum(to_string = "{0}")]
+    #[push_strum(flatten, to_string = "{0}")]
     Stack(StackInstruction<PushProgram<I>, Box<PushValue<PushProgram<I>>>>),
 
     Noop(Noop),
@@ -79,27 +72,6 @@ impl<I> ExecInstruction<I> {
     }
     pub const fn if_else() -> Self {
         Self::IfElse(IfElse)
-    }
-}
-
-impl<I> IntoEnumIterator for ExecInstruction<I>
-where
-    I: Clone,
-{
-    type Iterator = std::vec::IntoIter<Self>;
-
-    fn iter() -> Self::Iterator {
-        ExecInstructionKind::iter()
-            .flat_map(|kind| match kind {
-                ExecInstructionKind::Stack => StackInstruction::iter().map(Self::Stack).collect(),
-                ExecInstructionKind::Noop => vec![Self::noop()],
-                ExecInstructionKind::DupBlock => vec![Self::dup_block()],
-                ExecInstructionKind::When => vec![Self::when()],
-                ExecInstructionKind::Unless => vec![Self::unless()],
-                ExecInstructionKind::IfElse => vec![Self::if_else()],
-            })
-            .collect::<Vec<_>>()
-            .into_iter()
     }
 }
 

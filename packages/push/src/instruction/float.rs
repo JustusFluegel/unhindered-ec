@@ -18,14 +18,13 @@ use crate::{
 // `FlattenEnumIter` in place of the strum `EnumIter` derive, because
 // `EnumIter` gives only one instruction for the `Stack` variant.
 #[derive(
-    Debug, strum_macros::Display, Copy, Clone, Eq, PartialEq, push_macros::FlattenEnumIter,
+    Debug, push_macros::StrumDisplay, Copy, Clone, Eq, PartialEq, push_macros::StrumEnumIter,
 )]
 #[non_exhaustive]
 #[must_use]
 pub enum FloatInstruction {
     // The common stack instructions, for the float stack
-    #[flatten]
-    #[strum(to_string = "{0}")]
+    #[push_strum(flatten, to_string = "{0}")]
     Stack(StackInstruction<OrderedFloat<f64>>),
     Print(Print<OrderedFloat<f64>>),
     PrintLn(PrintLn<OrderedFloat<f64>>),

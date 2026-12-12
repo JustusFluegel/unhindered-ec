@@ -16,13 +16,12 @@ use crate::{
 
 // `FlattenEnumIter` in place of the strum `EnumIter` derive, because
 // `EnumIter` gives only one instruction for the `Stack` variant.
-#[derive(Debug, strum_macros::Display, Clone, PartialEq, Eq, push_macros::FlattenEnumIter)]
+#[derive(Debug, push_macros::StrumDisplay, Clone, PartialEq, Eq, push_macros::StrumEnumIter)]
 #[non_exhaustive]
 #[must_use]
 pub enum BoolInstruction {
     // The common stack instructions, for the boolean stack
-    #[flatten]
-    #[strum(to_string = "{0}")]
+    #[push_strum(flatten, to_string("{0}"))]
     Stack(StackInstruction<bool>),
     Print(Print<bool>),
     Println(PrintLn<bool>),
